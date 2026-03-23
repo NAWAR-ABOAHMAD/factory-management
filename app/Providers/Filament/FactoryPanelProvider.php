@@ -37,7 +37,8 @@ class FactoryPanelProvider extends PanelProvider
             ->login()
             ->brandName(fn (): string => app()->getLocale() === 'ar' ? 'لوحة المصنع' : 'Factory dashboard')
             ->colors([
-                'primary' => Color::Blue,
+                'primary' => Color::Emerald,
+                'gray' => Color::Slate,
             ])
             ->resources([
                 TenantRoleResource::class,

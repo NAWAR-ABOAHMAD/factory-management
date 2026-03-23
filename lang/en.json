@@ -139,6 +139,9 @@
     "Submit Registration Request": "Submit Registration Request",
     "Note:": "Note:",
     "Your registration request will be reviewed by the administration. You will receive an email notification once your request is approved.": "Your registration request will be reviewed by the administration. You will receive an email notification once your request is approved.",
-    "Create your factory account": "Create your factory account"
+    "Create your factory account": "Create your factory account",
+    "Public site": "Public site",
+    "System administration panel": "Central control for tenants, access, and platform settings.",
+    "Factory operations panel": "Materials, production, orders, and team access for your factory."
 }
 

@@ -139,6 +139,9 @@
     "Submit Registration Request": "إرسال طلب التسجيل",
     "Note:": "ملاحظة:",
     "Your registration request will be reviewed by the administration. You will receive an email notification once your request is approved.": "سيتم مراجعة طلب التسجيل من قبل الإدارة. ستصلك إشعار عبر البريد الإلكتروني بمجرد الموافقة على طلبك.",
-    "Create your factory account": "إنشاء حساب المصنع الخاص بك"
+    "Create your factory account": "إنشاء حساب المصنع الخاص بك",
+    "Public site": "الموقع العام",
+    "System administration panel": "تحكم مركزي بالمستأجرين والصلاحيات وإعدادات المنصة.",
+    "Factory operations panel": "المواد والإنتاج والطلبات وصلاحيات الفريق لمصنعك."
 }
 
