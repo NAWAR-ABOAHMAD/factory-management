@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\RegistrationCode;
 use App\Models\Tenant;
 use App\Models\TenantRegistrationRequest;
-use App\Models\RegistrationCode;
 use App\Models\User;
+use App\Support\FactoryRoles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class TenantRegistrationTest extends TestCase
@@ -108,7 +111,8 @@ class TenantRegistrationTest extends TestCase
     {
         // Seed roles first
         $this->artisan('db:seed', ['--class' => 'RolesSeeder']);
-        
+
+        setPermissionsTeamId(0);
         $superAdmin = User::factory()->create(['is_super_admin' => true]);
         $superAdmin->assignRole('Super Admin');
 
@@ -140,12 +144,23 @@ class TenantRegistrationTest extends TestCase
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'tenant_id' => $tenant->id,
             'is_super_admin' => false,
         ]);
 
-        $user->assignRole('مدير المصنع');
+        setPermissionsTeamId($tenant->id);
+        $ownerRole = Role::firstOrCreate(
+            [
+                'name' => FactoryRoles::OWNER,
+                'guard_name' => 'web',
+                'tenant_id' => $tenant->id,
+            ],
+        );
+        $ownerRole->syncPermissions(Permission::all());
+        $user->syncRoles([]);
+        $user->assignRole($ownerRole);
+        setPermissionsTeamId(0);
 
         $request->update([
             'status' => 'approved',

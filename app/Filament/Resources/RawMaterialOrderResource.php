@@ -2,20 +2,25 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AccessesFactoryOrSystemAdminPanel;
 use App\Filament\Resources\RawMaterialOrderResource\Pages;
-use App\Filament\Resources\RawMaterialOrderResource\RelationManagers;
 use App\Models\RawMaterialOrder;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class RawMaterialOrderResource extends Resource
 {
+    use AccessesFactoryOrSystemAdminPanel;
+
     protected static ?string $model = RawMaterialOrder::class;
+
+    protected static function getFactoryViewPermission(): string
+    {
+        return 'view orders';
+    }
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 

@@ -2,35 +2,70 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\RawMaterial;
 use App\Models\Product;
+use App\Models\RawMaterial;
 use App\Models\Supplier;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Support\FactoryRoles;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // Seed roles and permissions
         $this->call(RolesSeeder::class);
 
-        // Create admin user
-        $admin = User::create([
-            'name' => 'مدير النظام',
-            'email' => 'admin@factory.com',
-            'password' => Hash::make('password'),
-        ]);
-        $admin->assignRole('مدير المصنع');
+        setPermissionsTeamId(0);
+        $systemOwner = User::firstOrCreate(
+            ['email' => 'owner@system.test'],
+            [
+                'name' => 'صاحب النظام',
+                'password' => Hash::make('password'),
+                'is_super_admin' => true,
+                'tenant_id' => null,
+            ]
+        );
+        $systemOwner->syncRoles([]);
+        $systemOwner->assignRole(Role::findByName('Super Admin', 'web'));
 
-        // Create sample raw materials
+        $demoTenant = Tenant::firstOrCreate(
+            ['subdomain' => 'demo-factory'],
+            [
+                'name' => 'مصنع تجريبي',
+                'domain' => null,
+                'is_active' => true,
+            ]
+        );
+
+        setPermissionsTeamId($demoTenant->id);
+        $factoryOwnerRole = Role::firstOrCreate(
+            [
+                'name' => FactoryRoles::OWNER,
+                'guard_name' => 'web',
+                'tenant_id' => $demoTenant->id,
+            ],
+        );
+        $factoryOwnerRole->syncPermissions(Permission::all());
+
+        $factoryManager = User::firstOrCreate(
+            ['email' => 'manager@factory.test'],
+            [
+                'name' => 'مدير المصنع التجريبي',
+                'password' => Hash::make('password'),
+                'is_super_admin' => false,
+                'tenant_id' => $demoTenant->id,
+            ]
+        );
+        $factoryManager->syncRoles([]);
+        $factoryManager->assignRole($factoryOwnerRole);
+
         $materials = [
             ['name' => 'حديد', 'quantity_available' => 1000, 'unit' => 'كيلوغرام', 'min_quantity' => 200],
             ['name' => 'بلاستيك', 'quantity_available' => 500, 'unit' => 'كيلوغرام', 'min_quantity' => 100],
@@ -39,10 +74,9 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($materials as $material) {
-            RawMaterial::create($material);
+            RawMaterial::firstOrCreate(['name' => $material['name']], $material);
         }
 
-        // Create sample products
         $products = [
             ['name' => 'طاولة', 'description' => 'طاولة خشبية'],
             ['name' => 'كرسي', 'description' => 'كرسي بلاستيكي'],
@@ -50,10 +84,9 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($products as $product) {
-            Product::create($product);
+            Product::firstOrCreate(['name' => $product['name']], $product);
         }
 
-        // Create sample suppliers
         $suppliers = [
             ['name' => 'مورد الحديد', 'phone' => '0123456789', 'address' => 'القاهرة', 'rating' => 4.5],
             ['name' => 'مورد البلاستيك', 'phone' => '0123456790', 'address' => 'الإسكندرية', 'rating' => 4.0],
@@ -61,7 +94,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($suppliers as $supplier) {
-            Supplier::create($supplier);
+            Supplier::firstOrCreate(['name' => $supplier['name']], $supplier);
         }
     }
 }

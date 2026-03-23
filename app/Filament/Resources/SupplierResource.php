@@ -2,20 +2,25 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AccessesFactoryOrSystemAdminPanel;
 use App\Filament\Resources\SupplierResource\Pages;
-use App\Filament\Resources\SupplierResource\RelationManagers;
 use App\Models\Supplier;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class SupplierResource extends Resource
 {
+    use AccessesFactoryOrSystemAdminPanel;
+
     protected static ?string $model = Supplier::class;
+
+    protected static function getFactoryViewPermission(): string
+    {
+        return 'view suppliers';
+    }
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 

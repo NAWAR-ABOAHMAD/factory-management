@@ -2,35 +2,42 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AccessesSystemAdminPanel;
 use App\Filament\Resources\TenantRegistrationRequestResource\Pages;
-use App\Models\TenantRegistrationRequest;
 use App\Models\Tenant;
+use App\Models\TenantRegistrationRequest;
 use App\Models\User;
+use App\Support\FactoryRoles;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class TenantRegistrationRequestResource extends Resource
 {
+    use AccessesSystemAdminPanel;
+
     protected static ?string $model = TenantRegistrationRequest::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
-    
+
     protected static ?string $navigationLabel = null;
-    
+
     public static function getNavigationLabel(): string
     {
         $locale = app()->getLocale();
+
         return $locale === 'ar' ? 'طلبات التسجيل' : 'Registration Requests';
     }
-    
+
     public static function getModelLabel(): string
     {
         $locale = app()->getLocale();
+
         return $locale === 'ar' ? 'طلب التسجيل' : 'Registration Request';
     }
 
@@ -48,26 +55,26 @@ class TenantRegistrationRequestResource extends Resource
                             ->required()
                             ->maxLength(255)
                             ->disabled(fn ($record) => $record !== null),
-                        
+
                         Forms\Components\TextInput::make('factory_name')
                             ->label($isArabic ? 'اسم المصنع' : 'Factory Name')
                             ->required()
                             ->maxLength(255)
                             ->disabled(fn ($record) => $record !== null && $record->status !== 'pending'),
-                        
+
                         Forms\Components\TextInput::make('name')
                             ->label($isArabic ? 'اسم المدير' : 'Manager Name')
                             ->required()
                             ->maxLength(255)
                             ->disabled(fn ($record) => $record !== null && $record->status !== 'pending'),
-                        
+
                         Forms\Components\TextInput::make('email')
                             ->label($isArabic ? 'البريد الإلكتروني' : 'Email')
                             ->email()
                             ->required()
                             ->maxLength(255)
                             ->disabled(fn ($record) => $record !== null && $record->status !== 'pending'),
-                        
+
                         Forms\Components\TextInput::make('phone')
                             ->label($isArabic ? 'رقم الهاتف' : 'Phone')
                             ->tel()
@@ -83,7 +90,7 @@ class TenantRegistrationRequestResource extends Resource
                             ->maxLength(255)
                             ->helperText($isArabic ? 'مثال: factory.com' : 'Example: factory.com')
                             ->disabled(fn ($record) => $record !== null && $record->status !== 'pending'),
-                        
+
                         Forms\Components\TextInput::make('subdomain')
                             ->label($isArabic ? 'الدومين الفرعي' : 'Subdomain')
                             ->maxLength(255)
@@ -103,23 +110,23 @@ class TenantRegistrationRequestResource extends Resource
                             ])
                             ->required()
                             ->disabled(fn ($record) => $record === null),
-                        
+
                         Forms\Components\Select::make('tenant_id')
                             ->label($isArabic ? 'المصنع' : 'Tenant')
                             ->relationship('tenant', 'name')
                             ->searchable()
                             ->preload()
                             ->disabled(fn ($record) => $record === null || $record->status !== 'approved'),
-                        
+
                         Forms\Components\Select::make('reviewed_by')
                             ->label($isArabic ? 'راجع بواسطة' : 'Reviewed By')
                             ->relationship('reviewer', 'name')
                             ->disabled(),
-                        
+
                         Forms\Components\DateTimePicker::make('reviewed_at')
                             ->label($isArabic ? 'تاريخ المراجعة' : 'Reviewed At')
                             ->disabled(),
-                        
+
                         Forms\Components\Textarea::make('rejection_reason')
                             ->label($isArabic ? 'سبب الرفض' : 'Rejection Reason')
                             ->maxLength(65535)
@@ -147,39 +154,39 @@ class TenantRegistrationRequestResource extends Resource
                     ->label($isArabic ? 'الرمز' : 'Code')
                     ->searchable()
                     ->sortable(),
-                
+
                 Tables\Columns\TextColumn::make('factory_name')
                     ->label($isArabic ? 'اسم المصنع' : 'Factory Name')
                     ->searchable()
                     ->sortable()
                     ->weight('bold'),
-                
+
                 Tables\Columns\TextColumn::make('name')
                     ->label($isArabic ? 'اسم المدير' : 'Manager Name')
                     ->searchable()
                     ->sortable(),
-                
+
                 Tables\Columns\TextColumn::make('email')
                     ->label($isArabic ? 'البريد الإلكتروني' : 'Email')
                     ->searchable()
                     ->sortable()
                     ->copyable(),
-                
+
                 Tables\Columns\TextColumn::make('phone')
                     ->label($isArabic ? 'الهاتف' : 'Phone')
                     ->searchable()
                     ->toggleable(),
-                
+
                 Tables\Columns\TextColumn::make('domain')
                     ->label($isArabic ? 'الدومين' : 'Domain')
                     ->searchable()
                     ->toggleable(),
-                
+
                 Tables\Columns\TextColumn::make('subdomain')
                     ->label($isArabic ? 'الدومين الفرعي' : 'Subdomain')
                     ->searchable()
                     ->toggleable(),
-                
+
                 Tables\Columns\TextColumn::make('status')
                     ->label($isArabic ? 'الحالة' : 'Status')
                     ->badge()
@@ -196,18 +203,18 @@ class TenantRegistrationRequestResource extends Resource
                         default => $state,
                     })
                     ->sortable(),
-                
+
                 Tables\Columns\TextColumn::make('tenant.name')
                     ->label($isArabic ? 'المصنع' : 'Tenant')
                     ->searchable()
                     ->sortable()
                     ->toggleable(),
-                
+
                 Tables\Columns\TextColumn::make('reviewer.name')
                     ->label($isArabic ? 'راجع بواسطة' : 'Reviewed By')
                     ->sortable()
                     ->toggleable(),
-                
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->label($isArabic ? 'تاريخ الطلب' : 'Request Date')
                     ->dateTime()
@@ -236,7 +243,7 @@ class TenantRegistrationRequestResource extends Resource
                         $subdomainExists = false;
                         $existingDomain = null;
                         $existingSubdomain = null;
-                        
+
                         if ($record->domain) {
                             $existingTenant = Tenant::where('domain', $record->domain)->first();
                             if ($existingTenant) {
@@ -244,7 +251,7 @@ class TenantRegistrationRequestResource extends Resource
                                 $existingDomain = $record->domain;
                             }
                         }
-                        
+
                         if ($record->subdomain) {
                             $existingTenant = Tenant::where('subdomain', $record->subdomain)->first();
                             if ($existingTenant) {
@@ -252,7 +259,7 @@ class TenantRegistrationRequestResource extends Resource
                                 $existingSubdomain = $record->subdomain;
                             }
                         }
-                        
+
                         if ($domainExists || $subdomainExists) {
                             $errorParts = [];
                             if ($domainExists) {
@@ -261,20 +268,20 @@ class TenantRegistrationRequestResource extends Resource
                             if ($subdomainExists) {
                                 $errorParts[] = $isArabic ? "الدومين الفرعي '{$existingSubdomain}' موجود مسبقاً" : "Subdomain '{$existingSubdomain}' already exists";
                             }
-                            
-                            $errorMessage = ($isArabic ? 'خطأ: ' : 'Error: ') . implode($isArabic ? ' و ' : ' and ', $errorParts);
+
+                            $errorMessage = ($isArabic ? 'خطأ: ' : 'Error: ').implode($isArabic ? ' و ' : ' and ', $errorParts);
                             $errorMessage .= $isArabic ? '. يرجى تعديل الطلب وإدخال دومين مختلف أو ترك حقل الدومين فارغاً.' : '. Please edit the request and enter a different domain or leave the domain field empty.';
-                            
+
                             Notification::make()
                                 ->title($isArabic ? 'خطأ في الموافقة' : 'Approval Error')
                                 ->body($errorMessage)
                                 ->danger()
                                 ->persistent()
                                 ->send();
-                            
+
                             return;
                         }
-                        
+
                         // Create tenant (allow null domain/subdomain if not provided)
                         $tenant = Tenant::create([
                             'name' => $record->factory_name,
@@ -292,8 +299,18 @@ class TenantRegistrationRequestResource extends Resource
                             'is_super_admin' => false,
                         ]);
 
-                        // Assign role (مدير المصنع)
-                        $user->assignRole('مدير المصنع');
+                        setPermissionsTeamId($tenant->id);
+                        $ownerRole = Role::firstOrCreate(
+                            [
+                                'name' => FactoryRoles::OWNER,
+                                'guard_name' => 'web',
+                                'tenant_id' => $tenant->id,
+                            ],
+                        );
+                        $ownerRole->syncPermissions(Permission::all());
+                        $user->syncRoles([]);
+                        $user->assignRole($ownerRole);
+                        setPermissionsTeamId(0);
 
                         // Update request
                         $record->update([
@@ -310,7 +327,7 @@ class TenantRegistrationRequestResource extends Resource
 
                         Notification::make()
                             ->title($isArabic ? 'تمت الموافقة بنجاح' : 'Approved Successfully')
-                            ->body($isArabic ? "تم إنشاء المصنع وحساب المدير. يمكن للمستخدم الآن تسجيل الدخول بكلمة المرور التي أدخلها عند التسجيل." : "Tenant and manager account created. The user can now login with the password they entered during registration.")
+                            ->body($isArabic ? 'تم إنشاء المصنع وحساب المدير. يمكن للمستخدم الآن تسجيل الدخول بكلمة المرور التي أدخلها عند التسجيل.' : 'Tenant and manager account created. The user can now login with the password they entered during registration.')
                             ->success()
                             ->send();
                     })
