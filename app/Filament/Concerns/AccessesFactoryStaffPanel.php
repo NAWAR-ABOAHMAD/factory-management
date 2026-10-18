@@ -2,6 +2,8 @@
 
 namespace App\Filament\Concerns;
 
+use Illuminate\Database\Eloquent\Model;
+
 trait AccessesFactoryStaffPanel
 {
     abstract protected static function getStaffPermission(): string;
@@ -17,5 +19,25 @@ trait AccessesFactoryStaffPanel
         }
 
         return $user->can(static::getStaffPermission());
+    }
+
+    public static function canCreate(): bool
+    {
+        return static::canAccess();
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return static::canAccess();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return static::canAccess();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return static::canAccess();
     }
 }

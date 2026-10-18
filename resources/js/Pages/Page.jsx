@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { useTranslation } from '@/hooks/useTranslation';
 
-export default function Page({ page, pages, settings, tenant }) {
+export default function Page({ page, pages, settings, tenant, homeUrl = '/', platformHomeUrl = '/' }) {
     const { t, locale } = useTranslation();
     const { auth } = usePage().props;
     const isRTL = locale === 'ar';
@@ -18,6 +18,8 @@ export default function Page({ page, pages, settings, tenant }) {
     const footerTextColor = settings?.footer_text_color || '#FFFFFF';
     const footerText = settings?.footer_text || t('Your complete solution for factory operations');
     const heroLogo = settings?.hero_logo;
+    const brandName = tenant?.name || t('Factory Management System');
+    const [menuOpen, setMenuOpen] = React.useState(false);
 
     return (
         <div className="min-h-screen" dir={isRTL ? 'rtl' : 'ltr'}>
@@ -26,7 +28,7 @@ export default function Page({ page, pages, settings, tenant }) {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex justify-between h-20">
                         <div className="flex items-center">
-                            <Link href="/" className="flex items-center space-x-3">
+                            <Link href={homeUrl} className="flex items-center space-x-3">
                                 {heroLogo && (
                                     <img src={`/storage/${heroLogo}`} alt="Logo" className="h-12 w-auto" />
                                 )}
@@ -35,14 +37,14 @@ export default function Page({ page, pages, settings, tenant }) {
                                     WebkitBackgroundClip: 'text',
                                     WebkitTextFillColor: 'transparent'
                                 }}>
-                                    {heroLogo ? '' : '🏭'} {t('Factory Management System')}
+                                    {heroLogo ? '' : '🏭'} {brandName}
                                 </h1>
                             </Link>
                         </div>
                         <div className="flex items-center space-x-4">
                             {/* Navigation Links */}
                             <div className="hidden md:flex items-center space-x-4">
-                                <Link href="/" className="text-gray-700 hover:text-indigo-600 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                <Link href={homeUrl} className="text-gray-700 hover:text-indigo-600 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
                                     {t('Home')}
                                 </Link>
                                 {pages && pages.map((navPage) => (
@@ -60,6 +62,9 @@ export default function Page({ page, pages, settings, tenant }) {
                                     </Link>
                                 ))}
                             </div>
+                            <button type="button" className="md:hidden rounded-lg border px-3 py-2 text-sm" onClick={() => setMenuOpen((o) => !o)}>
+                                {t('Menu')}
+                            </button>
                             
                             {/* Language Switcher */}
                             <div className="flex items-center space-x-2 bg-gray-100 rounded-lg p-1">
@@ -120,6 +125,16 @@ export default function Page({ page, pages, settings, tenant }) {
                         </div>
                     </div>
                 </div>
+                {menuOpen && (
+                    <div className="md:hidden px-4 pb-4 space-y-1">
+                        <Link href={homeUrl} className="block py-2 text-sm text-gray-700" onClick={() => setMenuOpen(false)}>{t('Home')}</Link>
+                        {pages && pages.map((navPage) => (
+                            <Link key={navPage.id} href={`/page/${navPage.slug}`} className="block py-2 text-sm text-gray-700" onClick={() => setMenuOpen(false)}>
+                                {navPage.title}
+                            </Link>
+                        ))}
+                    </div>
+                )}
             </nav>
 
             {/* Page Content */}
@@ -173,10 +188,10 @@ export default function Page({ page, pages, settings, tenant }) {
                         {heroLogo && (
                             <img src={`/storage/${heroLogo}`} alt="Logo" className="h-16 w-auto mx-auto mb-4" />
                         )}
-                        <h3 className="text-2xl font-bold mb-4">{t('Factory Management System')}</h3>
+                        <h3 className="text-2xl font-bold mb-4">{brandName}</h3>
                         <p className="mb-6 opacity-80">{footerText}</p>
                         <div className="flex justify-center space-x-6">
-                            <Link href="/" className="opacity-70 hover:opacity-100 transition-opacity">
+                            <Link href={homeUrl} className="opacity-70 hover:opacity-100 transition-opacity">
                                 {t('Home')}
                             </Link>
                             {pages && pages.map((navPage) => (
@@ -196,7 +211,7 @@ export default function Page({ page, pages, settings, tenant }) {
                             </Link>
                         </div>
                         <p className="opacity-60 mt-8 text-sm">
-                            © {new Date().getFullYear()} {t('Factory Management System')}. {t('All rights reserved')}.
+                            © {new Date().getFullYear()} {brandName}. {t('All rights reserved')}.
                         </p>
                     </div>
                 </div>

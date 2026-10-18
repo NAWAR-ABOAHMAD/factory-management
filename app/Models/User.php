@@ -25,8 +25,6 @@ class User extends Authenticatable implements FilamentUser
         'name',
         'email',
         'password',
-        'tenant_id',
-        'is_super_admin',
     ];
 
     /**
@@ -61,6 +59,18 @@ class User extends Authenticatable implements FilamentUser
     public function isSuperAdmin(): bool
     {
         return $this->is_super_admin === true;
+    }
+
+    /**
+     * Create a user including guarded fields (tenant_id / is_super_admin).
+     */
+    public static function provision(array $attributes): static
+    {
+        $user = new static;
+        $user->forceFill($attributes);
+        $user->save();
+
+        return $user;
     }
 
     public function canAccessPanel(Panel $panel): bool

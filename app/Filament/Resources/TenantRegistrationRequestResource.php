@@ -8,12 +8,15 @@ use App\Models\Tenant;
 use App\Models\TenantRegistrationRequest;
 use App\Models\User;
 use App\Support\FactoryRoles;
+use App\Notifications\RegistrationRequestApproved;
+use App\Notifications\RegistrationRequestRejected;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -108,8 +111,8 @@ class TenantRegistrationRequestResource extends Resource
                                 'approved' => $isArabic ? 'موافق عليه' : 'Approved',
                                 'rejected' => $isArabic ? 'مرفوض' : 'Rejected',
                             ])
-                            ->required()
-                            ->disabled(fn ($record) => $record === null),
+                            ->disabled()
+                            ->dehydrated(false),
 
                         Forms\Components\Select::make('tenant_id')
                             ->label($isArabic ? 'المصنع' : 'Tenant')
@@ -291,10 +294,10 @@ class TenantRegistrationRequestResource extends Resource
                         ]);
 
                         // Create user account using the password from registration request
-                        $user = User::create([
+                        $user = User::provision([
                             'name' => $record->name,
                             'email' => $record->email,
-                            'password' => $record->password, // Use the hashed password from registration
+                            'password' => $record->password,
                             'tenant_id' => $tenant->id,
                             'is_super_admin' => false,
                         ]);
@@ -330,6 +333,9 @@ class TenantRegistrationRequestResource extends Resource
                             ->body($isArabic ? 'تم إنشاء المصنع وحساب المدير. يمكن للمستخدم الآن تسجيل الدخول بكلمة المرور التي أدخلها عند التسجيل.' : 'Tenant and manager account created. The user can now login with the password they entered during registration.')
                             ->success()
                             ->send();
+
+                        NotificationFacade::route('mail', $record->email)
+                            ->notify(new RegistrationRequestApproved($record->factory_name));
                     })
                     ->visible(fn (TenantRegistrationRequest $record) => $record->status === 'pending'),
 
@@ -356,6 +362,12 @@ class TenantRegistrationRequestResource extends Resource
                             ->body($isArabic ? 'تم رفض الطلب بنجاح' : 'Request rejected successfully')
                             ->success()
                             ->send();
+
+                        NotificationFacade::route('mail', $record->email)
+                            ->notify(new RegistrationRequestRejected(
+                                $record->factory_name,
+                                $data['rejection_reason']
+                            ));
                     })
                     ->visible(fn (TenantRegistrationRequest $record) => $record->status === 'pending'),
 

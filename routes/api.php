@@ -1,12 +1,11 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\RawMaterialController;
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+/*
+| API routes are intentionally unused. Do not register this file in bootstrap/app.php
+| and do not expose unauthenticated CRUD here.
+*/
+Route::middleware('auth')->get('/user', function () {
+    abort(404);
 });
-
-Route::apiResource('raw-materials', RawMaterialController::class);
-

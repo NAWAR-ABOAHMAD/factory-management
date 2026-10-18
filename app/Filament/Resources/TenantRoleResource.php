@@ -20,8 +20,6 @@ class TenantRoleResource extends Resource
 {
     use AccessesFactoryStaffPanel;
 
-    protected static bool $shouldSkipAuthorization = true;
-
     protected static ?string $model = Role::class;
 
     protected static function getStaffPermission(): string
@@ -123,5 +121,10 @@ class TenantRoleResource extends Resource
             'create' => Pages\CreateTenantRole::route('/create'),
             'edit' => Pages\EditTenantRole::route('/{record}/edit'),
         ];
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return static::canAccess() && $record->name !== FactoryRoles::OWNER;
     }
 }

@@ -10,6 +10,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class HomePageSettingsResource extends Resource
 {
@@ -25,14 +26,14 @@ class HomePageSettingsResource extends Resource
     {
         $locale = app()->getLocale();
 
-        return $locale === 'ar' ? 'إعدادات الصفحة الرئيسية' : 'Home Page Settings';
+        return $locale === 'ar' ? 'صفحة هبوط المصنع' : 'Factory landing page';
     }
 
     public static function getModelLabel(): string
     {
         $locale = app()->getLocale();
 
-        return $locale === 'ar' ? 'إعدادات الصفحة الرئيسية' : 'Home Page Settings';
+        return $locale === 'ar' ? 'صفحة هبوط المصنع' : 'Factory landing page';
     }
 
     public static function form(Form $form): Form
@@ -43,11 +44,14 @@ class HomePageSettingsResource extends Resource
         return $form
             ->schema([
                 Forms\Components\Select::make('tenant_id')
-                    ->label($isArabic ? 'المستأجر' : 'Tenant')
+                    ->label($isArabic ? 'المصنع' : 'Factory')
+                    ->helperText($isArabic
+                        ? 'تظهر على /t/{المفتاح} وعلى الدومين المخصص للمصنع. صفحة المنصّة على localhost تبقى ثابتة في الكود.'
+                        : 'Shown at /t/{key} and on the factory custom domain. The platform homepage on localhost stays static in code.')
                     ->relationship('tenant', 'name')
                     ->searchable()
                     ->preload()
-                    ->nullable(),
+                    ->required(),
 
                 Forms\Components\Section::make($isArabic ? 'قسم البطل (Hero Section)' : 'Hero Section')
                     ->schema([
@@ -172,7 +176,8 @@ class HomePageSettingsResource extends Resource
                             ->label($isArabic ? 'الصورة' : 'Image')
                             ->image()
                             ->directory('homepage/about')
-                            ->imageEditor(),
+                            ->imageEditor()
+                            ->maxSize(2048),
                     ])
                     ->columns(2),
 
@@ -201,6 +206,11 @@ class HomePageSettingsResource extends Resource
 
         return $table
             ->columns([
+                Tables\Columns\TextColumn::make('tenant.name')
+                    ->label($isArabic ? 'المصنع' : 'Factory')
+                    ->searchable()
+                    ->sortable(),
+
                 Tables\Columns\TextColumn::make('hero_title')
                     ->label($isArabic ? 'العنوان الرئيسي' : 'Hero Title')
                     ->searchable()
@@ -238,6 +248,11 @@ class HomePageSettingsResource extends Resource
         return [
             //
         ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->whereNotNull('tenant_id');
     }
 
     public static function getPages(): array

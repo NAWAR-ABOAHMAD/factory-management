@@ -6,23 +6,13 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        // Set locale from session
-        if (request()->hasSession()) {
-            $locale = session('locale', 'ar');
-            app()->setLocale($locale);
-        }
+        // Locale is applied in HTTP middleware (HandleInertiaRequests / SetFilamentLocale).
     }
 }

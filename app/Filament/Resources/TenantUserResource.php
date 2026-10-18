@@ -19,8 +19,6 @@ class TenantUserResource extends Resource
 {
     use AccessesFactoryStaffPanel;
 
-    protected static bool $shouldSkipAuthorization = true;
-
     protected static ?string $model = User::class;
 
     protected static function getStaffPermission(): string
@@ -132,15 +130,16 @@ class TenantUserResource extends Resource
         ];
     }
 
-    public static function canEdit(Model $record): bool
+    public static function canDelete(Model $record): bool
     {
-        return parent::canEdit($record)
+        return static::canAccess()
+            && $record->id !== auth()->id()
             && $record->tenant_id === auth()->user()->tenant_id;
     }
 
-    public static function canDelete(Model $record): bool
+    public static function canEdit(Model $record): bool
     {
-        return parent::canDelete($record)
-            && $record->id !== auth()->id();
+        return static::canAccess()
+            && $record->tenant_id === auth()->user()->tenant_id;
     }
 }

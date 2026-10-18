@@ -1,202 +1,77 @@
 # نظام إدارة المصانع - Factory Management System
 
-نظام شامل لإدارة المصانع مبني على Laravel مع Inertia.js و React و Filament.
+منصة متعددة المستأجرين لإدارة المصانع: Laravel 12، Filament 3، Inertia/React للواجهات العامة.
 
-## المميزات
-
-- ✅ إدارة المواد الخام مع نظام تنبيهات للمخزون المنخفض
-- ✅ إدارة المنتجات وربطها بالمواد المطلوبة
-- ✅ تخطيط وتتبع الإنتاج عبر المحطات المختلفة
-- ✅ إدارة الموردين والطلبات
-- ✅ نظام صلاحيات متقدم باستخدام Spatie Permissions
-- ✅ لوحة تحكم Filament للمديرين
-- ✅ واجهة مستخدم حديثة باستخدام React و Tailwind CSS
-- ✅ REST API كاملة
-
-## التقنيات المستخدمة
+## التقنيات
 
 - **Backend**: Laravel 12
-- **Frontend**: React + Inertia.js
-- **Admin Panel**: Filament 3
-- **Permissions**: Spatie Laravel Permission
+- **لوحة المصنع والنظام**: Filament 3
+- **الموقع العام**: React + Inertia.js
+- **الصلاحيات**: Spatie Laravel Permission (teams = `tenant_id`)
 - **Styling**: Tailwind CSS 4
-- **Database**: MySQL
-
-## متطلبات التشغيل
-
-- PHP >= 8.2
-- Composer
-- Node.js >= 18
-- MySQL >= 8.0
-- NPM أو Yarn
+- **قاعدة البيانات**: MySQL أو SQLite (التطوير/الاختبارات)
 
 ## التثبيت
 
-1. **استنساخ المشروع**
-```bash
-cd factory-management
-```
-
-2. **تثبيت الحزم**
 ```bash
 composer install
 npm install
-```
-
-3. **إعداد البيئة**
-```bash
 cp .env.example .env
 php artisan key:generate
 ```
 
-4. **تكوين قاعدة البيانات**
-قم بتحديث ملف `.env` بإعدادات قاعدة البيانات:
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=factory_management
-DB_USERNAME=root
-DB_PASSWORD=
-```
+حدّث `.env` ثم:
 
-5. **تشغيل Migrations و Seeders**
 ```bash
 php artisan migrate
 php artisan db:seed
-```
-
-6. **بناء الأصول**
-```bash
-npm run build
-# أو للتطوير
 npm run dev
-```
-
-7. **تشغيل الخادم**
-```bash
 php artisan serve
 ```
+
+على ويندوز شغّل السيرفر وVite وQueue في طرفيات منفصلة إذا لزم. `composer run dev` يشغّل السيرفر والـ queue وVite (بدون Pail).
 
 ## الحسابات الافتراضية
 
-بعد تشغيل Seeders، يمكنك تسجيل الدخول باستخدام:
+بعد `db:seed`:
 
-- **البريد الإلكتروني**: admin@factory.com
-- **كلمة المرور**: password
-- **الدور**: مدير المصنع (صلاحيات كاملة)
+| الدور | البريد | كلمة المرور | المسار |
+|------|--------|-------------|--------|
+| صاحب النظام | `owner@system.test` | `password` | `/admin` |
+| صاحب المصنع التجريبي | `manager@factory.test` | `password` | `/factory` أو `/login` |
 
-## الأدوار والصلاحيات
+معاينة المصنع التجريبي: `/t/demo-factory`
 
-النظام يحتوي على 4 أدوار رئيسية:
+## الأدوار
 
-1. **مدير المصنع**: صلاحيات كاملة على جميع الوحدات
-2. **موظف المخزن**: إدارة المواد الخام والطلبات
-3. **موظف الإنتاج**: إدارة الإنتاج والمنتجات
-4. **مراقب التقارير**: عرض التقارير فقط
+- **Super Admin**: إدارة المستأجرين، رموز التسجيل، الصفحات، طلبات التسجيل
+- **صاحب المصنع**: صلاحيات كاملة داخل مصنعه (مواد، منتجات، طلبات، موظفون)
+- **مسميات وظيفية مخصّصة**: ينشئها صاحب المصنع من لوحة المصنع ويحدد صلاحياتها
 
-## المسارات الرئيسية
+## المسارات
 
-### الواجهة الأمامية (Inertia/React)
-- `/dashboard` - لوحة التحكم
-- `/raw-materials` - المواد الخام
-- `/products` - المنتجات
-- `/production/plan` - تخطيط الإنتاج
-- `/production/track` - تتبع الإنتاج
-- `/orders` - الطلبات
+- `/` — صفحة المنصّة (على localhost). على دومين المصنع المخصص تعرض صفحة هبوط المصنع
+- `/t/{key}` — معاينة مصنع
+- `/login` و `/register` — تسجيل الدخول وطلب فتح مصنع
+- `/admin` — إدارة النظام
+- `/factory` — عمليات المصنع (ERP/MES: المخزون، أوامر العمل، الجودة، المبيعات، الفواتير، الفريق، صفحة الهبوط)
 
-### لوحة التحكم (Filament)
-- `/admin` - لوحة تحكم Filament
+لا توجد REST API عامة في هذا المشروع.
 
-### API
-- `/api/raw-materials` - API للمواد الخام
-- `/api/products` - API للمنتجات
-- `/api/production` - API للإنتاج
+## ERP / MES
 
-## البنية الأساسية
+لوحة المصنع تشمل دورة إنتاج ومبيعات متكاملة لكل مستأجر:
 
-### Models
-- `RawMaterial` - المواد الخام
-- `RawMaterialMovement` - حركات المواد الخام
-- `Product` - المنتجات
-- `ProductMaterial` - علاقة المنتجات بالمواد
-- `ProductionTrack` - تتبع الإنتاج
-- `ProductMovement` - حركات المنتجات
-- `Supplier` - الموردون
-- `RawMaterialOrder` - طلبات المواد الخام
-- `RawMaterialOrderItem` - عناصر الطلبات
+1. **شراء** — أمر شراء مواد خام ثم استلام يضيف المخزون
+2. **قائمة المواد (BOM)** — على بطاقة المنتج
+3. **أمر عمل** — الإطلاق يستهلك المواد حسب الـ BOM وينشئ عمليات مراكز العمل
+4. **الورشة** — بدء/إكمال كل محطة (تجميع → تشطيب → تغليف)
+5. **الجودة** — فحص راسب يمنع إقفال أمر العمل
+6. **مخزون تام** — إقفال الأمر يزيد كمية المنتج الجاهز
+7. **بيع وفاتورة** — تأكيد طلب البيع، إنشاء أوامر عمل، ثم التسليم يصدر فاتورة
 
-### Controllers
-- `DashboardController` - لوحة التحكم
-- `RawMaterialController` - إدارة المواد الخام
-- `ProductController` - إدارة المنتجات
-- `ProductionController` - إدارة الإنتاج
-- `OrderController` - إدارة الطلبات
-
-### Filament Resources
-- `RawMaterialResource`
-- `RawMaterialMovementResource`
-- `ProductResource`
-- `SupplierResource`
-- `RawMaterialOrderResource`
-
-## الميزات الرئيسية
-
-### 1. إدارة المواد الخام
-- عرض جميع المواد الخام
-- إضافة مواد جديدة
-- تعديل الكميات
-- نظام تنبيهات للمخزون المنخفض
-- سجل حركة كامل
-
-### 2. إدارة الإنتاج
-- إنشاء خطط إنتاج
-- حساب المواد المطلوبة تلقائياً
-- خصم المواد من المخزون
-- تتبع مراحل الإنتاج (التجميع، التشطيب، التغليف)
-
-### 3. إدارة الطلبات
-- إنشاء طلبات مواد خام
-- ربط الطلبات بالموردين
-- متابعة حالة الطلب
-- إضافة المواد للمخزون عند الاستلام
-
-### 4. التقارير
-- تقارير المخزون
-- تقارير الإنتاج
-- تقارير الطلبات
-- تحليلات متقدمة
-
-## التطوير
-
-### تشغيل في وضع التطوير
-```bash
-# Terminal 1: Laravel Server
-php artisan serve
-
-# Terminal 2: Vite Dev Server
-npm run dev
-```
-
-### بناء للإنتاج
-```bash
-npm run build
-php artisan optimize
-```
-
-## المساهمة
-
-1. Fork المشروع
-2. إنشاء فرع للميزة (`git checkout -b feature/AmazingFeature`)
-3. Commit التغييرات (`git commit -m 'Add some AmazingFeature'`)
-4. Push للفرع (`git push origin feature/AmazingFeature`)
-5. فتح Pull Request
-
-## الترخيص
-
-هذا المشروع مفتوح المصدر ومتاح للاستخدام الحر.
+بعد الترقية على قاعدة موجودة شغّل `php artisan migrate` ثم `php artisan db:seed --class=RolesSeeder` ثم أعد مزامنة صلاحيات دور صاحب المصنع (`Permission::all()` يتم عند `db:seed`).
 
 ## الدعم
 
-للأسئلة والدعم، يرجى فتح Issue في المستودع.
-# factory-management
+للأسئلة والدعم، افتح Issue في المستودع.

@@ -2,13 +2,23 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\FactoryDashboard;
+use App\Filament\Pages\FactoryReports;
+use App\Filament\Pages\ManageFactoryLanding;
+use App\Filament\Resources\CustomerResource;
+use App\Filament\Resources\InvoiceResource;
 use App\Filament\Resources\ProductResource;
+use App\Filament\Resources\QualityInspectionResource;
 use App\Filament\Resources\RawMaterialMovementResource;
 use App\Filament\Resources\RawMaterialOrderResource;
 use App\Filament\Resources\RawMaterialResource;
+use App\Filament\Resources\SalesOrderResource;
 use App\Filament\Resources\SupplierResource;
 use App\Filament\Resources\TenantRoleResource;
 use App\Filament\Resources\TenantUserResource;
+use App\Filament\Resources\WarehouseResource;
+use App\Filament\Resources\WorkCenterResource;
+use App\Filament\Resources\WorkOrderResource;
 use App\Filament\Widgets\StatsOverview;
 use App\Http\Middleware\SetFilamentLocale;
 use App\Http\Middleware\SetPermissionTeamFromAuthUser;
@@ -16,7 +26,6 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -45,12 +54,21 @@ class FactoryPanelProvider extends PanelProvider
                 TenantUserResource::class,
                 RawMaterialResource::class,
                 ProductResource::class,
+                WarehouseResource::class,
                 SupplierResource::class,
                 RawMaterialMovementResource::class,
                 RawMaterialOrderResource::class,
+                CustomerResource::class,
+                SalesOrderResource::class,
+                InvoiceResource::class,
+                WorkCenterResource::class,
+                WorkOrderResource::class,
+                QualityInspectionResource::class,
             ])
             ->pages([
-                Pages\Dashboard::class,
+                FactoryDashboard::class,
+                FactoryReports::class,
+                ManageFactoryLanding::class,
             ])
             ->widgets([
                 StatsOverview::class,

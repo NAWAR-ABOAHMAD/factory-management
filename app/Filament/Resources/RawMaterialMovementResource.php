@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AccessesFactoryOrSystemAdminPanel;
+use App\Filament\Concerns\ScopesToCurrentTenant;
 use App\Filament\Resources\RawMaterialMovementResource\Pages;
 use App\Models\RawMaterialMovement;
 use Filament\Forms;
@@ -14,6 +15,7 @@ use Filament\Tables\Table;
 class RawMaterialMovementResource extends Resource
 {
     use AccessesFactoryOrSystemAdminPanel;
+    use ScopesToCurrentTenant;
 
     protected static ?string $model = RawMaterialMovement::class;
 
@@ -23,6 +25,13 @@ class RawMaterialMovementResource extends Resource
     }
 
     protected static ?string $navigationIcon = 'heroicon-o-arrow-path';
+
+    protected static ?int $navigationSort = 4;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return \App\Support\FactoryNav::inventory();
+    }
 
     public static function getNavigationLabel(): string
     {

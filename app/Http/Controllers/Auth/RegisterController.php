@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\RegistrationCode;
 use App\Models\TenantRegistrationRequest;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class RegisterController extends Controller
@@ -27,53 +26,54 @@ class RegisterController extends Controller
             'registration_code' => 'required|string|max:255',
             'factory_name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:255',
-            'domain' => 'nullable|string|max:255',
-            'subdomain' => 'nullable|string|max:255',
+            'domain' => [
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}$/i',
+                Rule::unique('tenants', 'domain'),
+            ],
+            'subdomain' => [
+                'nullable',
+                'string',
+                'max:255',
+                'alpha_dash',
+                Rule::unique('tenants', 'subdomain'),
+            ],
             'notes' => 'nullable|string|max:65535',
         ]);
 
-        // Normalize registration code (uppercase, trim)
         $codeValue = strtoupper(trim($validated['registration_code']));
-        
-        // Check if registration code is valid
         $code = RegistrationCode::where('code', $codeValue)->first();
 
-        if (!$code) {
+        if (! $code) {
             return back()->withErrors([
-                'registration_code' => app()->getLocale() === 'ar' 
-                    ? 'رمز التسجيل غير صحيح. يرجى التحقق من الرمز والمحاولة مرة أخرى.' 
-                    : 'Invalid registration code. Please check the code and try again.',
+                'registration_code' => __('Invalid registration code. Please check the code and try again.'),
             ])->withInput();
         }
 
-        if (!$code->isValid()) {
-            $errorMessage = app()->getLocale() === 'ar' 
-                ? 'رمز التسجيل غير صالح أو منتهي الصلاحية أو تم استخدامه بالكامل.' 
-                : 'Registration code is invalid, expired, or has reached maximum uses.';
-            
+        if (! $code->isValid()) {
             return back()->withErrors([
-                'registration_code' => $errorMessage,
+                'registration_code' => __('Registration code is invalid, expired, or has reached maximum uses.'),
             ])->withInput();
         }
 
-        // Check if email is already used in a pending request
         $existingRequest = TenantRegistrationRequest::where('email', $validated['email'])
             ->where('status', 'pending')
             ->first();
 
         if ($existingRequest) {
             return back()->withErrors([
-                'email' => 'يوجد طلب تسجيل معلق بهذا البريد الإلكتروني',
+                'email' => __('A pending registration request already exists for this email.'),
             ]);
         }
 
-        // Create registration request (store hashed password)
-        $registrationRequest = TenantRegistrationRequest::create([
-            'code' => $codeValue, // Use normalized code
+        TenantRegistrationRequest::create([
+            'code' => $codeValue,
             'factory_name' => $validated['factory_name'],
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'password' => Hash::make($validated['password']), // Store hashed password
+            'password' => Hash::make($validated['password']),
             'phone' => $validated['phone'] ?? null,
             'domain' => $validated['domain'] ?? null,
             'subdomain' => $validated['subdomain'] ?? null,
@@ -81,10 +81,6 @@ class RegisterController extends Controller
             'status' => 'pending',
         ]);
 
-        $successMessage = app()->getLocale() === 'ar'
-            ? 'تم إرسال طلب التسجيل بنجاح. سيتم مراجعته من قبل الإدارة. ستصلك رسالة بريد إلكتروني عند الموافقة على طلبك.'
-            : 'Registration request submitted successfully. It will be reviewed by the administration. You will receive an email notification when your request is approved.';
-
-        return redirect()->route('register')->with('success', $successMessage);
+        return redirect()->route('register')->with('success', __('Registration request submitted successfully. It will be reviewed by the administration. You will receive an email notification when your request is approved.'));
     }
 }

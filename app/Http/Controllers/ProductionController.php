@@ -2,52 +2,56 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Inertia\Inertia;
 use App\Models\Product;
 use App\Models\ProductionTrack;
-use App\Models\ProductMaterial;
-use App\Models\RawMaterial;
 use App\Models\RawMaterialMovement;
+use App\Support\TenantRules;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
 
-class ProductionController extends Controller
+class ProductionController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('permission:view production', only: ['plan', 'track']),
+            new Middleware('permission:create production', only: ['storePlan']),
+        ];
+    }
+
     public function plan()
     {
-        $products = Product::all();
-        
         return Inertia::render('Production/Plan', [
-            'products' => $products,
+            'products' => Product::all(),
         ]);
     }
 
     public function storePlan(Request $request)
     {
         $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
+            'product_id' => ['required', TenantRules::exists('products')],
             'quantity' => 'required|integer|min:1',
         ]);
 
         $product = Product::with('materials.rawMaterial')->findOrFail($validated['product_id']);
-        
-        // Check if materials are available
+
         foreach ($product->materials as $material) {
             $requiredQuantity = $material->quantity_required * $validated['quantity'];
             if ($material->rawMaterial->quantity_available < $requiredQuantity) {
                 return back()->withErrors([
-                    'quantity' => 'الكمية المتاحة من ' . $material->rawMaterial->name . ' غير كافية'
+                    'quantity' => 'الكمية المتاحة من '.$material->rawMaterial->name.' غير كافية',
                 ]);
             }
         }
 
         DB::transaction(function () use ($product, $validated) {
-            // Deduct materials
             foreach ($product->materials as $material) {
                 $requiredQuantity = $material->quantity_required * $validated['quantity'];
                 $material->rawMaterial->decrement('quantity_available', $requiredQuantity);
-                
-                // Record movement
+
                 RawMaterialMovement::create([
                     'raw_material_id' => $material->raw_material_id,
                     'movement_type' => 'out',
@@ -57,7 +61,6 @@ class ProductionController extends Controller
                 ]);
             }
 
-            // Create production track
             ProductionTrack::create([
                 'product_id' => $product->id,
                 'quantity' => $validated['quantity'],
@@ -72,10 +75,8 @@ class ProductionController extends Controller
 
     public function track()
     {
-        $tracks = ProductionTrack::with('product')->get();
-        
         return Inertia::render('Production/Track', [
-            'tracks' => $tracks,
+            'tracks' => ProductionTrack::with('product')->get(),
         ]);
     }
 }

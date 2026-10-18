@@ -6,8 +6,11 @@ use App\Models\RegistrationCode;
 use App\Models\Tenant;
 use App\Models\TenantRegistrationRequest;
 use App\Models\User;
+use App\Support\FactoryRoles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class RegistrationFlowTest extends TestCase
@@ -67,7 +70,7 @@ class RegistrationFlowTest extends TestCase
             'is_active' => true,
         ]);
 
-        $user = User::create([
+        $user = User::provision([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make('password123'),
@@ -75,7 +78,12 @@ class RegistrationFlowTest extends TestCase
             'is_super_admin' => false,
         ]);
 
-        $user->assignRole('مدير المصنع');
+        setPermissionsTeamId($tenant->id);
+        $ownerRole = Role::firstOrCreate(
+            ['name' => FactoryRoles::OWNER, 'guard_name' => 'web', 'tenant_id' => $tenant->id],
+        );
+        $ownerRole->syncPermissions(Permission::all());
+        $user->assignRole($ownerRole);
 
         $request->update([
             'status' => 'approved',

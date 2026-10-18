@@ -2,36 +2,37 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Inertia\Inertia;
 use App\Models\RawMaterial;
 use App\Models\RawMaterialMovement;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+use Inertia\Inertia;
 
-class RawMaterialController extends Controller
+class RawMaterialController extends Controller implements HasMiddleware
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('permission:view raw materials', only: ['index', 'show', 'createMovement']),
+            new Middleware('permission:create raw materials', only: ['create', 'store']),
+            new Middleware('permission:edit raw materials', only: ['edit', 'update', 'storeMovement']),
+            new Middleware('permission:delete raw materials', only: ['destroy']),
+        ];
+    }
+
     public function index()
     {
-        $rawMaterials = RawMaterial::all();
-        
         return Inertia::render('RawMaterials/Index', [
-            'rawMaterials' => $rawMaterials,
+            'rawMaterials' => RawMaterial::all(),
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return Inertia::render('RawMaterials/Create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -47,22 +48,14 @@ class RawMaterialController extends Controller
             ->with('success', 'تم إضافة المادة الخام بنجاح');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(RawMaterial $rawMaterial)
     {
-        $movements = $rawMaterial->movements()->orderBy('date', 'desc')->get();
-        
         return Inertia::render('RawMaterials/Show', [
             'rawMaterial' => $rawMaterial,
-            'movements' => $movements,
+            'movements' => $rawMaterial->movements()->orderBy('date', 'desc')->get(),
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(RawMaterial $rawMaterial)
     {
         return Inertia::render('RawMaterials/Edit', [
@@ -70,9 +63,6 @@ class RawMaterialController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, RawMaterial $rawMaterial)
     {
         $validated = $request->validate([
@@ -88,9 +78,6 @@ class RawMaterialController extends Controller
             ->with('success', 'تم تحديث المادة الخام بنجاح');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(RawMaterial $rawMaterial)
     {
         $rawMaterial->delete();
@@ -116,12 +103,11 @@ class RawMaterialController extends Controller
             'date' => 'required|date',
         ]);
 
-        $movement = RawMaterialMovement::create([
+        RawMaterialMovement::create([
             'raw_material_id' => $rawMaterial->id,
             ...$validated,
         ]);
 
-        // Update material quantity
         if ($validated['movement_type'] === 'in') {
             $rawMaterial->increment('quantity_available', $validated['amount']);
         } else {

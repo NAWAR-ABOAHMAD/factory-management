@@ -24,6 +24,10 @@ class TenantRegistrationRequest extends Model
         'rejection_reason',
     ];
 
+    protected $hidden = [
+        'password',
+    ];
+
     protected $casts = [
         'reviewed_at' => 'datetime',
     ];

@@ -55,7 +55,7 @@ class CreateTenant extends CreateRecord
         );
         $ownerRole->syncPermissions(Permission::all());
 
-        $user = User::create([
+        $user = User::provision([
             'name' => $p['name'],
             'email' => $p['email'],
             'password' => Hash::make($p['password']),

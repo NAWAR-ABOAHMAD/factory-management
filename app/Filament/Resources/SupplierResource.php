@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AccessesFactoryOrSystemAdminPanel;
+use App\Filament\Concerns\ScopesToCurrentTenant;
 use App\Filament\Resources\SupplierResource\Pages;
 use App\Models\Supplier;
 use Filament\Forms;
@@ -14,6 +15,7 @@ use Filament\Tables\Table;
 class SupplierResource extends Resource
 {
     use AccessesFactoryOrSystemAdminPanel;
+    use ScopesToCurrentTenant;
 
     protected static ?string $model = Supplier::class;
 
@@ -22,7 +24,29 @@ class SupplierResource extends Resource
         return 'view suppliers';
     }
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-building-storefront';
+
+    protected static ?int $navigationSort = 1;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return \App\Support\FactoryNav::purchasing();
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return app()->getLocale() === 'ar' ? 'الموردون' : 'Suppliers';
+    }
+
+    public static function getModelLabel(): string
+    {
+        return app()->getLocale() === 'ar' ? 'مورد' : 'Supplier';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return static::getNavigationLabel();
+    }
 
     public static function form(Form $form): Form
     {

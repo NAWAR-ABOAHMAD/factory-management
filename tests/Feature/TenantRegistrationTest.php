@@ -141,7 +141,7 @@ class TenantRegistrationTest extends TestCase
             'is_active' => true,
         ]);
 
-        $user = User::create([
+        $user = User::provision([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make('password123'),

@@ -11,7 +11,12 @@ class UpdateRawMaterialRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+
+        return $user
+            && $user->tenant_id
+            && ! $user->isSuperAdmin()
+            && $user->can('edit raw materials');
     }
 
     /**

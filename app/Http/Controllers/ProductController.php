@@ -2,36 +2,39 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Inertia\Inertia;
 use App\Models\Product;
 use App\Models\ProductMaterial;
+use App\Models\RawMaterial;
+use App\Support\TenantRules;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+use Inertia\Inertia;
 
-class ProductController extends Controller
+class ProductController extends Controller implements HasMiddleware
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('permission:view products', only: ['index', 'show', 'materials']),
+            new Middleware('permission:create products', only: ['create', 'store']),
+            new Middleware('permission:edit products', only: ['edit', 'update', 'createMaterial', 'storeMaterial']),
+            new Middleware('permission:delete products', only: ['destroy', 'destroyMaterial']),
+        ];
+    }
+
     public function index()
     {
-        $products = Product::all();
-        
         return Inertia::render('Products/Index', [
-            'products' => $products,
+            'products' => Product::all(),
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return Inertia::render('Products/Create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -45,22 +48,16 @@ class ProductController extends Controller
             ->with('success', 'تم إضافة المنتج بنجاح');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Product $product)
     {
         $materials = ProductMaterial::with('rawMaterial')->where('product_id', $product->id)->get();
-        
+
         return Inertia::render('Products/Show', [
             'product' => $product,
             'materials' => $materials,
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Product $product)
     {
         return Inertia::render('Products/Edit', [
@@ -68,9 +65,6 @@ class ProductController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Product $product)
     {
         $validated = $request->validate([
@@ -84,9 +78,6 @@ class ProductController extends Controller
             ->with('success', 'تم تحديث المنتج بنجاح');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Product $product)
     {
         $product->delete();
@@ -98,7 +89,7 @@ class ProductController extends Controller
     public function materials(Product $product)
     {
         $materials = ProductMaterial::with('rawMaterial')->where('product_id', $product->id)->get();
-        
+
         return Inertia::render('Products/Materials', [
             'product' => $product,
             'materials' => $materials,
@@ -107,22 +98,19 @@ class ProductController extends Controller
 
     public function createMaterial(Product $product)
     {
-        $rawMaterials = \App\Models\RawMaterial::all();
-        
         return Inertia::render('Products/AddMaterial', [
             'product' => $product,
-            'rawMaterials' => $rawMaterials,
+            'rawMaterials' => RawMaterial::all(),
         ]);
     }
 
     public function storeMaterial(Request $request, Product $product)
     {
         $validated = $request->validate([
-            'raw_material_id' => 'required|exists:raw_materials,id',
+            'raw_material_id' => ['required', TenantRules::exists('raw_materials')],
             'quantity_required' => 'required|numeric|min:0.01',
         ]);
 
-        // Check if material already exists
         $existing = ProductMaterial::where('product_id', $product->id)
             ->where('raw_material_id', $validated['raw_material_id'])
             ->first();

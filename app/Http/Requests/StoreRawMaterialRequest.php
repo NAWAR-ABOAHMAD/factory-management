@@ -11,7 +11,12 @@ class StoreRawMaterialRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+
+        return $user
+            && $user->tenant_id
+            && ! $user->isSuperAdmin()
+            && $user->can('create raw materials');
     }
 
     /**

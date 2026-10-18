@@ -198,7 +198,7 @@ export default function Register() {
                                     id="domain"
                                     name="domain"
                                     type="text"
-                                    placeholder="factory.com"
+                                    placeholder={t('factory.com')}
                                     className={inputClass}
                                     value={data.domain}
                                     onChange={(e) => setData('domain', e.target.value)}
@@ -213,7 +213,7 @@ export default function Register() {
                                     id="subdomain"
                                     name="subdomain"
                                     type="text"
-                                    placeholder="factory1"
+                                    placeholder={t('factory1')}
                                     className={inputClass}
                                     value={data.subdomain}
                                     onChange={(e) => setData('subdomain', e.target.value)}

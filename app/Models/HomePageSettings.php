@@ -43,27 +43,35 @@ class HomePageSettings extends Model
         return $this->belongsTo(Tenant::class);
     }
 
-    public static function getSettings(?int $tenantId = null)
+    /**
+     * إعدادات صفحة الهبوط للمصنع فقط (tenant_id مطلوب). لا يُنشأ سجل للمنصّة من هنا — الصفحة الرئيسية "/" ثابتة في الواجهة.
+     */
+    public static function getSettings(?int $tenantId = null): ?self
     {
-        $query = static::query();
-        
-        if ($tenantId) {
-            $query->where('tenant_id', $tenantId);
+        if ($tenantId === null) {
+            return static::query()->whereNull('tenant_id')->first();
         }
-        
-        $settings = $query->first();
-        
-        if (!$settings) {
-            $settings = static::create([
+
+        $settings = static::query()->where('tenant_id', $tenantId)->first();
+
+        if (! $settings) {
+            return new static([
                 'tenant_id' => $tenantId,
                 'hero_title' => 'Welcome to Factory Management',
                 'hero_subtitle' => 'Manage your factory efficiently',
                 'hero_description' => 'Streamline your operations with our comprehensive factory management system.',
                 'primary_color' => '#4F46E5',
                 'secondary_color' => '#10B981',
+                'hero_background_color' => '#4F46E5',
+                'hero_text_color' => '#FFFFFF',
+                'footer_background_color' => '#1F2937',
+                'footer_text_color' => '#FFFFFF',
+                'show_features' => true,
+                'show_about' => true,
+                'show_stats' => true,
             ]);
         }
-        
+
         return $settings;
     }
 }

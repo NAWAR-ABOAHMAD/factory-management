@@ -23,6 +23,11 @@ class CreateTenantUser extends CreateRecord
         return $data;
     }
 
+    protected function handleRecordCreation(array $data): \Illuminate\Database\Eloquent\Model
+    {
+        return \App\Models\User::provision($data);
+    }
+
     protected function afterCreate(): void
     {
         $role = Role::query()

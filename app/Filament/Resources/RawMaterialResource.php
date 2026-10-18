@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AccessesFactoryOrSystemAdminPanel;
+use App\Filament\Concerns\ScopesToCurrentTenant;
 use App\Filament\Resources\RawMaterialResource\Pages;
 use App\Models\RawMaterial;
 use Filament\Forms;
@@ -14,6 +15,7 @@ use Filament\Tables\Table;
 class RawMaterialResource extends Resource
 {
     use AccessesFactoryOrSystemAdminPanel;
+    use ScopesToCurrentTenant;
 
     protected static ?string $model = RawMaterial::class;
 
@@ -22,30 +24,58 @@ class RawMaterialResource extends Resource
         return 'view raw materials';
     }
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-squares-2x2';
+
+    protected static ?int $navigationSort = 2;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return \App\Support\FactoryNav::inventory();
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return app()->getLocale() === 'ar' ? 'المواد الخام' : 'Raw materials';
+    }
+
+    public static function getModelLabel(): string
+    {
+        return app()->getLocale() === 'ar' ? 'مادة خام' : 'Raw material';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return static::getNavigationLabel();
+    }
 
     public static function form(Form $form): Form
     {
+        $isArabic = app()->getLocale() === 'ar';
+
         return $form
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->required()
                     ->maxLength(255)
-                    ->label('الاسم'),
+                    ->label($isArabic ? 'الاسم' : 'Name'),
                 Forms\Components\TextInput::make('quantity_available')
                     ->required()
                     ->numeric()
                     ->default(0)
-                    ->label('الكمية المتاحة'),
+                    ->label($isArabic ? 'الكمية المتاحة' : 'Qty available'),
                 Forms\Components\TextInput::make('unit')
                     ->required()
                     ->maxLength(50)
-                    ->label('الوحدة'),
+                    ->label($isArabic ? 'الوحدة' : 'Unit'),
                 Forms\Components\TextInput::make('min_quantity')
                     ->required()
                     ->numeric()
                     ->default(0)
-                    ->label('الحد الأدنى'),
+                    ->label($isArabic ? 'الحد الأدنى' : 'Min qty'),
+                Forms\Components\TextInput::make('unit_cost')
+                    ->numeric()
+                    ->default(0)
+                    ->label($isArabic ? 'تكلفة الوحدة' : 'Unit cost'),
             ]);
     }
 
@@ -64,6 +94,9 @@ class RawMaterialResource extends Resource
                 Tables\Columns\TextColumn::make('min_quantity')
                     ->numeric()
                     ->label('الحد الأدنى'),
+                Tables\Columns\TextColumn::make('unit_cost')
+                    ->money('SAR')
+                    ->label('التكلفة'),
                 Tables\Columns\IconColumn::make('isLowStock')
                     ->boolean()
                     ->label('مخزون منخفض')

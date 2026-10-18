@@ -37,6 +37,8 @@ class Page extends Model
 
         if ($tenantId) {
             $query->where('tenant_id', $tenantId);
+        } else {
+            $query->whereNull('tenant_id');
         }
 
         return $query->first();

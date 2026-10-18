@@ -7,9 +7,12 @@ use App\Filament\Resources\PageResource\Pages;
 use App\Models\Page;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\Rule;
 
 class PageResource extends Resource
 {
@@ -58,8 +61,19 @@ class PageResource extends Resource
                     ->label($isArabic ? 'الرابط' : 'Slug')
                     ->required()
                     ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->helperText($isArabic ? 'مثال: about-us' : 'Example: about-us'),
+                    ->rules([
+                        fn (Get $get, ?Model $record) => Rule::unique('pages', 'slug')
+                            ->where(function ($query) use ($get) {
+                                $tenantId = $get('tenant_id');
+                                if ($tenantId) {
+                                    $query->where('tenant_id', $tenantId);
+                                } else {
+                                    $query->whereNull('tenant_id');
+                                }
+                            })
+                            ->ignore($record),
+                    ])
+                    ->helperText($isArabic ? 'مثال: about-us — يمكن تكرار الرابط بين المصانع' : 'Example: about-us — unique per factory'),
 
                 Forms\Components\TextInput::make('title')
                     ->label($isArabic ? 'العنوان' : 'Title')
@@ -202,7 +216,11 @@ class PageResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ])
-            ->defaultSort('sort_order');
+            ->defaultSort('sort_order')
+            ->emptyStateHeading($isArabic ? 'لا توجد صفحات بعد' : 'No pages yet')
+            ->emptyStateDescription($isArabic
+                ? 'أنشئ صفحات المنصّة (مثل من نحن) أو اربط الصفحة بمصنع معيّن.'
+                : 'Create platform pages (such as About) or assign a page to a factory.');
     }
 
     public static function getRelations(): array
